@@ -11,15 +11,12 @@ use crate::llvm_sys::{
 use llvm_sys::{
     LLVMTypeKind,
     core::LLVMDisposeMessage,
+    prelude::LLVMBool,
     target::{
-        LLVM_InitializeAllAsmParsers, LLVM_InitializeAllAsmPrinters,
-        LLVM_InitializeAllDisassemblers, LLVM_InitializeAllTargetInfos,
-        LLVM_InitializeAllTargetMCs, LLVM_InitializeAllTargets, LLVM_InitializeNativeAsmParser,
-        LLVM_InitializeNativeAsmPrinter, LLVM_InitializeNativeDisassembler,
-        LLVM_InitializeNativeTarget, LLVMABIAlignmentOfType, LLVMABISizeOfType,
-        LLVMCopyStringRepOfTargetData, LLVMCreateTargetData, LLVMDisposeTargetData,
-        LLVMOffsetOfElement, LLVMPointerSizeForAS, LLVMPreferredAlignmentOfType,
-        LLVMSizeOfTypeInBits, LLVMStoreSizeOfType, LLVMTargetDataRef,
+        LLVMABIAlignmentOfType, LLVMABISizeOfType, LLVMCopyStringRepOfTargetData,
+        LLVMCreateTargetData, LLVMDisposeTargetData, LLVMOffsetOfElement, LLVMPointerSizeForAS,
+        LLVMPreferredAlignmentOfType, LLVMSizeOfTypeInBits, LLVMStoreSizeOfType,
+        LLVMTargetDataRef,
     },
     target_machine::{
         LLVMCodeGenOptLevel, LLVMCodeModel, LLVMCreateTargetDataLayout, LLVMCreateTargetMachine,
@@ -27,6 +24,23 @@ use llvm_sys::{
         LLVMRelocMode,
     },
 };
+
+// Declared here directly because `llvm-sys` >= 231.0.6 hides these behind
+// `#[cfg(not(feature = "disable-alltargets-init"))]`, even when a downstream
+// bundler (e.g., `tracel-llvm-bundler`) compiles and links `wrappers/target.c`.
+unsafe extern "C" {
+    fn LLVM_InitializeAllTargetInfos();
+    fn LLVM_InitializeAllTargets();
+    fn LLVM_InitializeAllTargetMCs();
+    fn LLVM_InitializeAllAsmPrinters();
+    fn LLVM_InitializeAllAsmParsers();
+    fn LLVM_InitializeAllDisassemblers();
+
+    fn LLVM_InitializeNativeTarget() -> LLVMBool;
+    fn LLVM_InitializeNativeAsmParser() -> LLVMBool;
+    fn LLVM_InitializeNativeAsmPrinter() -> LLVMBool;
+    fn LLVM_InitializeNativeDisassembler() -> LLVMBool;
+}
 use std::{
     mem::MaybeUninit,
     sync::{Mutex, PoisonError},
